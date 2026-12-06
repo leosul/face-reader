@@ -14,7 +14,7 @@
    LAYOUT: vídeo ocupa a tela; topo = status; base = painel de leitura + botões */
 :root{--acc:#00c070;--ink:#f2f6f4;--mut:#a7b3ad;--glass:rgba(12,15,18,.78);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#0b0d10;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 h1,h2,strong{font-family:"Space Grotesk",system-ui,sans-serif}
 button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button.pri{background:var(--acc);border-color:var(--acc);color:#04140c}
@@ -27,29 +27,31 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <body>
 
 <style>
-#stage{position:fixed;inset:0}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.main{flex:1;display:flex;flex-direction:column;gap:0;min-height:0;max-width:1100px;width:100%;margin:0 auto}
+#stage{position:relative;flex:1;min-height:240px;margin:0 12px;border-radius:22px;overflow:hidden;background:#151a1f}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.flip{position:absolute;right:12px;bottom:12px;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.55);z-index:2}
+@media(min-width:820px){.main{flex-direction:row;align-items:stretch;gap:16px;padding:0 16px 16px}#stage{margin:0}.sheet{width:380px;flex:none}}
 #video.mirror{transform:scaleX(-1)}
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
-<div id="stage">
-  <video id="video" playsinline muted autoplay></video>
-  <canvas id="overlay"></canvas>
-</div>
+
 
 <style>
-.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:linear-gradient(#000a,#0000);z-index:3}
+.top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;max-width:1100px;width:100%;margin:0 auto}
 .top h1{font-size:20px;margin:0}
 .chip{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);white-space:nowrap;display:flex;align-items:center;gap:6px}
 .chip i{width:8px;height:8px;border-radius:50%;background:#f5b400}
 .chip.ok i{background:var(--acc)}
-.iconbtn{min-height:40px;min-width:40px;padding:0 12px;border-radius:12px;background:var(--glass);font-size:14px}
+.iconbtn{min-height:44px;width:44px;padding:0;border-radius:12px}
 </style>
+<div id="app">
 <div class="top">
   <h1>Face Reader</h1>
   <div style="display:flex;gap:8px;align-items:center">
     <span class="chip" id="chip"><i></i><span id="chipTxt">Carregando IA…</span></span>
-    <button class="iconbtn hide" id="menuBtn" aria-label="Opções">Opções</button>
+    <button class="iconbtn hide" id="menuBtn" aria-label="Opções"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
   </div>
 </div>
 
@@ -87,34 +89,44 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </div>
 
 <style>
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);display:grid;gap:12px;max-width:520px;margin:0 auto}
-.card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:16px}
+.sheet{display:flex;flex-direction:column;gap:12px;padding:16px;flex:none}
+.card{min-height:208px}
 .who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .who strong{font-size:22px;line-height:1.1}
 .tag{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut);white-space:nowrap}
 .tag.me{background:rgba(0,192,112,.18);color:var(--acc)}
-.stats{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;align-items:end}
-.stats span{font-size:13px;color:var(--mut)}
-.stats strong{font-size:34px;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#151a1f;border-radius:16px;padding:10px 14px}
+.stat span{display:block;font-size:13px;color:var(--mut)}
+.stat strong{display:block;font-size:30px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moods{display:grid;gap:5px;margin-top:12px}
 .mrow{display:grid;grid-template-columns:6.5em 1fr 2.6em;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
 .mrow .m{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
 .mrow .m i{display:block;height:100%;background:var(--acc);transition:width .25s}
 .mrow b{text-align:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .hint{color:var(--mut);font-size:15px;text-align:center;padding:6px 0}
-.btns{display:grid;grid-template-columns:1fr auto;gap:10px}
+.btns{display:grid;gap:10px}
+.btns button{min-height:50px}
 .more{margin-top:10px;font-size:13px;color:var(--mut);text-align:center}
 .more button{min-height:36px;font-size:13px;padding:0 12px}
-@media (max-height:640px){.moods{display:none}}
+@media (max-height:700px){.moods{display:none}.card{min-height:130px}}
+.mrow{grid-template-columns:5.5em 1fr 2.8em}
 </style>
-<div class="sheet hide" id="sheet">
+<div class="main hide" id="mainArea">
+<div id="stage">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="overlay"></canvas>
+  <button class="flip" id="flipBtn" aria-label="Virar câmera"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
+</div>
+<div class="sheet" id="sheet">
   <div class="card" id="read">
     <div class="hint">Procurando rosto… olhe para a câmera.</div>
   </div>
   <div class="btns">
     <button class="pri" id="enrollBtn">Cadastrar meu rosto</button>
-    <button id="flipBtn" aria-label="Trocar câmera">Virar câmera</button>
   </div>
+</div>
+</div>
 </div>
 
 <style>
@@ -186,7 +198,7 @@ async function startCam(){
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480}},audio:false});
     video.srcObject=stream;video.classList.toggle('mirror',facing==='user');
     await video.play();
-    $('start').classList.add('hide');$('sheet').classList.remove('hide');$('menuBtn').classList.remove('hide');
+    $('start').classList.add('hide');$('mainArea').classList.remove('hide');$('menuBtn').classList.remove('hide');
     chip('Ao vivo',true);smooth=null;
     if(!running){running=true;loop()}
   }catch(e){
@@ -213,11 +225,11 @@ function draw(dets){
     g.strokeStyle=col;g.lineWidth=3;g.lineCap='round';
     const c=Math.min(bw,bh)*.22;
     [[x,y,1,1],[x+bw,y,-1,1],[x,y+bh,1,-1],[x+bw,y+bh,-1,-1]].forEach(([px,py,sx,sy])=>{g.beginPath();g.moveTo(px+sx*c,py);g.lineTo(px,py);g.lineTo(px,py+sy*c);g.stroke()});
-    const txt=`${id.label} · ${Math.round(d.age)} · ${MOODS[top(d.expressions)[0][0]]}`;
-    g.font='600 14px Inter,system-ui,sans-serif';
-    const tw=g.measureText(txt).width+16,tx=Math.max(4,Math.min(x+bw/2-tw/2,r.width-tw-4)),ty=Math.max(4,y-34);
-    g.fillStyle=id.me?'#00c070':'rgba(0,0,0,.7)';g.beginPath();g.roundRect?g.roundRect(tx,ty,tw,26,13):g.rect(tx,ty,tw,26);g.fill();
-    g.fillStyle=id.me?'#04140c':'#fff';g.fillText(txt,tx+8,ty+18);
+    const txt=id.label;
+    g.font='600 13px Inter,system-ui,sans-serif';
+    const tw=g.measureText(txt).width+16,tx=Math.max(4,Math.min(x+bw/2-tw/2,r.width-tw-4)),ty=Math.max(4,y-30);
+    g.fillStyle=id.me?'#00c070':'rgba(0,0,0,.7)';g.beginPath();g.roundRect?g.roundRect(tx,ty,tw,24,12):g.rect(tx,ty,tw,24);g.fill();
+    g.fillStyle=id.me?'#04140c':'#fff';g.fillText(txt,tx+8,ty+17);
   });
 }
 const top=ex=>Object.entries(ex).sort((a,b)=>b[1]-a[1]);
@@ -232,7 +244,7 @@ function panel(dets){
   else{smooth.age+=k*(d.age-smooth.age);for(const m in MOODS)smooth.ex[m]+=k*(d.expressions[m]-smooth.ex[m])}
   const t=top(smooth.ex),id=d._id;
   $('read').innerHTML=`<div class="who"><strong>${esc(id.label)}</strong><span class="tag ${id.me?'me':''}">${id.me?'Reconhecido':(matcher?'Não é você':'Sem cadastro')}</span></div>
-    <div class="stats"><span>Idade</span><span>Humor</span><strong>~${Math.round(smooth.age)}</strong><strong>${MOODS[t[0][0]]}</strong></div>
+    <div class="stats"><div class="stat"><span>Idade</span><strong>~${Math.round(smooth.age)}</strong></div><div class="stat"><span>Humor</span><strong>${MOODS[t[0][0]]}</strong></div></div>
     <div class="moods">${t.slice(0,3).map(([m,v])=>`<div class="mrow"><span>${MOODS[m]}</span><span class="m"><i style="width:${Math.round(v*100)}%"></i></span><b>${Math.round(v*100)}%</b></div>`).join('')}</div>
     ${dets.length>1?`<div class="more">${dets.length} rostos na imagem; mostrando o mais próximo.</div>`:''}`;
 }
